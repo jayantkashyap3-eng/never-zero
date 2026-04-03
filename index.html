@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Never Zero — manage life's tensions across five dimensions">
+<title>Never Zero</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+:root {
+  --bg: #0a0a0a; --bg2: #151515; --bg3: #1e1e1e; --bg4: #282828;
+  --tx: #e8e6e3; --tx2: #9a9790; --tx3: #6b6860;
+  --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+  --accent: #1D9E75; --accent-bg: rgba(29,158,117,0.12); --accent-tx: #5DCAA5;
+  --red: #E24B4A; --red-bg: rgba(226,75,74,0.12); --red-tx: #F09595;
+  --amber: #BA7517; --amber-bg: rgba(186,117,23,0.12); --amber-tx: #FAC775;
+  --blue: #378ADD; --blue-bg: rgba(55,138,221,0.12); --blue-tx: #85B7EB;
+  --purple: #7F77DD; --purple-bg: rgba(127,119,221,0.12); --purple-tx: #CECBF6;
+  --green: #639922; --green-bg: rgba(99,153,34,0.12); --green-tx: #C0DD97;
+  --radius: 12px; --radius-sm: 8px; --radius-pill: 20px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--tx); min-height: 100vh; overscroll-behavior: none; }
+input, button, textarea { font-family: inherit; }
+
+.app { max-width: 430px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; position: relative; }
+
+.header { padding: calc(16px + var(--safe-top)) 20px 12px; background: var(--bg); position: sticky; top: 0; z-index: 20; border-bottom: 0.5px solid var(--border); }
+.header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+.header .sub { font-size: 11px; color: var(--tx3); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+.header-row { display: flex; justify-content: space-between; align-items: center; }
+.header-btn { background: none; border: none; color: var(--tx3); font-size: 11px; cursor: pointer; padding: 4px 8px; }
+
+.body { flex: 1; padding: 16px 20px 100px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--bg2); border-top: 0.5px solid var(--border); z-index: 50; padding-bottom: var(--safe-bottom); max-width: 430px; margin: 0 auto; }
+.tab { flex: 1; padding: 10px 0 10px; text-align: center; font-size: 10px; color: var(--tx3); background: none; border: none; cursor: pointer; transition: color 0.2s; }
+.tab.active { color: var(--accent-tx); }
+.tab svg { display: block; margin: 0 auto 3px; }
+.tab-label { display: block; }
+
+.section-label { font-size: 10px; color: var(--tx3); text-transform: uppercase; letter-spacing: 0.6px; margin: 24px 0 10px; font-weight: 600; }
+.section-label:first-child { margin-top: 0; }
+
+.card { background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; border: 0.5px solid var(--border); }
+.card-q { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.card-hint { font-size: 12px; color: var(--tx3); margin-bottom: 12px; }
+
+.dim-row { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 0.5px solid var(--border); }
+.dim-row:last-child { border-bottom: none; }
+.dim-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.dim-info { flex: 1; min-width: 0; }
+.dim-name { font-size: 15px; font-weight: 600; }
+.dim-sub { font-size: 12px; color: var(--tx2); margin-top: 2px; }
+.dim-bar { height: 4px; border-radius: 2px; background: var(--bg4); margin-top: 7px; overflow: hidden; }
+.dim-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+.dim-score { font-size: 22px; font-weight: 700; width: 36px; text-align: right; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 8px 16px; border-radius: var(--radius-pill); font-size: 14px; border: 1px solid var(--border2); background: var(--bg3); color: var(--tx2); cursor: pointer; transition: all 0.15s; user-select: none; }
+.chip.sel { background: var(--accent-bg); color: var(--accent-tx); border-color: var(--accent); font-weight: 600; }
+
+.dots-row { display: flex; gap: 10px; }
+.dot-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border2); background: var(--bg3); color: var(--tx3); display: flex; align-items: center; justify-content: center; font-size: 15px; cursor: pointer; transition: all 0.15s; user-select: none; }
+.dot-btn.sel { background: var(--accent-bg); color: var(--accent-tx); border-color: var(--accent); font-weight: 700; }
+
+.btn { display: block; width: 100%; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600; border: none; cursor: pointer; text-align: center; transition: all 0.15s; margin-top: 16px; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+.btn-outline { background: transparent; color: var(--accent-tx); border: 1.5px solid var(--accent); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-row { display: flex; gap: 10px; margin-top: 16px; }
+.btn-row .btn { flex: 1; margin-top: 0; }
+
+.alert { border-radius: var(--radius-sm); padding: 11px 14px; margin-bottom: 8px; display: flex; align-items: flex-start; gap: 10px; }
+.alert-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.alert p { font-size: 13px; line-height: 1.5; }
+.alert-red { background: var(--red-bg); } .alert-red p { color: var(--red-tx); }
+.alert-green { background: var(--accent-bg); } .alert-green p { color: var(--accent-tx); }
+.alert-amber { background: var(--amber-bg); } .alert-amber p { color: var(--amber-tx); }
+
+.backlog-item { background: var(--bg2); border-radius: 10px; padding: 11px 14px; margin-bottom: 8px; display: flex; align-items: center; border: 0.5px solid var(--border); }
+.backlog-item p { flex: 1; font-size: 13px; }
+.backlog-age { font-size: 11px; color: var(--tx3); margin-left: 12px; white-space: nowrap; }
+.backlog-done { margin-left: 8px; background: none; border: none; color: var(--accent); cursor: pointer; font-size: 18px; padding: 4px 6px; }
+
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+.stat-row:last-child { border-bottom: none; }
+.stat-label { font-size: 13px; color: var(--tx2); }
+.stat-val { font-size: 15px; font-weight: 600; }
+
+.step-dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 20px; }
+.step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--bg4); transition: all 0.3s; }
+.step-dot.active { width: 22px; border-radius: 4px; background: var(--accent); }
+
+.heatmap { display: grid; grid-template-columns: 64px repeat(7, 1fr); gap: 3px; margin: 8px 0; }
+.hm-label { font-size: 11px; color: var(--tx3); display: flex; align-items: center; }
+.hm-day { font-size: 10px; color: var(--tx3); text-align: center; }
+.hm-cell { aspect-ratio: 1; border-radius: 3px; background: var(--bg4); }
+
+.input { width: 100%; padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--bg3); color: var(--tx); font-size: 14px; outline: none; }
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--tx3); }
+
+.saved-screen { text-align: center; padding-top: 80px; }
+.saved-icon { width: 68px; height: 68px; border-radius: 50%; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 30px; }
+.saved-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.saved-sub { font-size: 14px; color: var(--tx2); }
+
+.decide-card { background: var(--bg2); border-radius: var(--radius); padding: 14px 16px; border: 1.5px solid var(--border); }
+.decide-card .card-hint { margin-bottom: 8px; }
+
+.empty-state { text-align: center; padding: 40px 0; }
+.empty-state p { font-size: 14px; color: var(--tx2); }
+
+.hidden { display: none !important; }
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fafaf8; --bg2: #f0efeb; --bg3: #e8e7e3; --bg4: #dddcd8;
+    --tx: #1a1a18; --tx2: #6b6860; --tx3: #9a9790;
+    --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.14);
+    --accent-bg: rgba(29,158,117,0.1); --accent-tx: #0F6E56;
+    --red-bg: rgba(226,75,74,0.1); --red-tx: #791F1F;
+    --amber-bg: rgba(186,117,23,0.1); --amber-tx: #633806;
+    --blue-bg: rgba(55,138,221,0.1); --blue-tx: #0C447C;
+    --purple-bg: rgba(127,119,221,0.1); --purple-tx: #3C3489;
+    --green-bg: rgba(99,153,34,0.1); --green-tx: #27500A;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-row">
+      <h1 id="hTitle">Never zero</h1>
+      <button class="header-btn" id="resetBtn" onclick="showReset()">Reset</button>
+    </div>
+    <div class="sub" id="hSub"></div>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="tabs">
+    <button class="tab active" data-screen="today" onclick="nav('today')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span class="tab-label">Today</span>
+    </button>
+    <button class="tab" data-screen="checkin" onclick="nav('checkin')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3 8-8M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="tab-label">Check-in</span>
+    </button>
+    <button class="tab" data-screen="decide" onclick="nav('decide')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>
+      <span class="tab-label">Decide</span>
+    </button>
+    <button class="tab" data-screen="insights" onclick="nav('insights')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18M7 16l4-4 4 4 6-6"/></svg>
+      <span class="tab-label">Insights</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const DIMS = [
+  { key:"career", label:"Career", emoji:"\u{1F4BC}", color:"var(--blue)", bg:"var(--blue-bg)", tx:"var(--blue-tx)" },
+  { key:"health", label:"Health", emoji:"\u2764\uFE0F", color:"var(--red)", bg:"var(--red-bg)", tx:"var(--red-tx)" },
+  { key:"finance", label:"Finance", emoji:"\u{1F4C8}", color:"var(--amber)", bg:"var(--amber-bg)", tx:"var(--amber-tx)" },
+  { key:"family", label:"Family", emoji:"\u{1F3E0}", color:"var(--purple)", bg:"var(--purple-bg)", tx:"var(--purple-tx)" },
+  { key:"growth", label:"Growth", emoji:"\u{1F4DA}", color:"var(--accent)", bg:"var(--accent-bg)", tx:"var(--accent-tx)" }
+];
+
+function getToday() { return new Date().toISOString().slice(0,10); }
+function daysAgo(d) { if(!d) return 999; return Math.floor((new Date(getToday())-new Date(d))/864e5); }
+function fmtDays(n) { return n===0?"Today":n===1?"Yesterday":n>=999?"No data":`${n} days ago`; }
+
+let DATA = { checkins:{}, backlog:[] };
+function load() { try { const d=localStorage.getItem("nz-data"); if(d) DATA=JSON.parse(d); } catch(e){} }
+function save() { try { localStorage.setItem("nz-data",JSON.stringify(DATA)); } catch(e){} }
+load();
+
+let currentScreen = "today";
+let checkinState = { step:1, dims:[], scores:{}, presence:0, energy:0, tension:"", kdText:"", tomorrowFocus:[], reflection:"" };
+
+function getDimScore(key, days=7) {
+  let t=0,c=0;
+  for(let i=0;i<days;i++) {
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10), ch=DATA.checkins[k];
+    if(ch&&ch.scores&&ch.scores[key]!==undefined) { t+=ch.scores[key]; c++; }
+  }
+  return c>0?Math.round(t/c*10)/10:0;
+}
+function getLastAction(key) {
+  const dates=Object.keys(DATA.checkins).sort().reverse();
+  for(const d of dates) { if(DATA.checkins[d].dimensions&&DATA.checkins[d].dimensions.includes(key)) return d; }
+  return null;
+}
+
+function nav(screen) {
+  currentScreen=screen;
+  if(screen==="checkin") { const ex=DATA.checkins[getToday()]||{}; checkinState={step:1,dims:ex.dimensions||[],scores:ex.scores||{},presence:ex.presence||0,energy:ex.energy||0,tension:ex.tension||"",kdText:"",tomorrowFocus:ex.tomorrowFocus||[],reflection:ex.reflection||""}; }
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.screen===screen));
+  render();
+}
+
+function render() {
+  const titles={today:"Never zero",checkin:"Check-in",decide:"Decision helper",insights:"Insights"};
+  const subs={today:new Date().toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"short",year:"numeric"}),checkin:`Step ${checkinState.step} of 4`,decide:"What matters more right now?",insights:"Your patterns over time"};
+  document.getElementById("hTitle").textContent=titles[currentScreen];
+  document.getElementById("hSub").textContent=subs[currentScreen];
+  document.getElementById("resetBtn").classList.toggle("hidden",currentScreen!=="today");
+  const body=document.getElementById("body");
+  if(currentScreen==="today") renderToday(body);
+  else if(currentScreen==="checkin") renderCheckin(body);
+  else if(currentScreen==="decide") renderDecide(body);
+  else if(currentScreen==="insights") renderInsights(body);
+  body.scrollTop=0;
+}
+
+function renderToday(el) {
+  const dimData=DIMS.map(d=>({...d,last:getLastAction(d.key),days:daysAgo(getLastAction(d.key)),avg:getDimScore(d.key)}));
+  const neglected=dimData.filter(d=>d.days>=2&&d.days<999);
+  const noData=dimData.filter(d=>d.days>=999);
+  const backlog=DATA.backlog.filter(b=>!b.resolved);
+  const todayDone=!!DATA.checkins[getToday()];
+
+  let h=`<p class="section-label" style="margin-top:0">Your five dimensions</p>`;
+  dimData.forEach((d,i)=>{
+    h+=`<div class="dim-row" ${i===4?'style="border-bottom:none"':''}>
+      <div class="dim-icon" style="background:${d.bg}">${d.emoji}</div>
+      <div class="dim-info">
+        <div class="dim-name">${d.label}</div>
+        <div class="dim-sub">${fmtDays(d.days)}</div>
+        <div class="dim-bar"><div class="dim-fill" style="width:${Math.min(d.avg*20,100)}%;background:${d.color}"></div></div>
+      </div>
+      <div class="dim-score" style="color:${d.tx}">${d.avg||'–'}</div>
+    </div>`;
+  });
+
+  if(neglected.length||noData.length) {
+    h+=`<p class="section-label">Alerts</p>`;
+    neglected.forEach(d=>{
+      h+=`<div class="alert alert-red"><div class="alert-dot" style="background:var(--red)"></div><p>${d.label} has been at zero for ${d.days} days</p></div>`;
+    });
+    noData.forEach(d=>{
+      h+=`<div class="alert alert-amber"><div class="alert-dot" style="background:var(--amber)"></div><p>${d.label} has no check-in data yet</p></div>`;
+    });
+  }
+
+  if(backlog.length) {
+    h+=`<p class="section-label">Knowing-doing backlog</p>`;
+    backlog.slice(0,6).forEach(b=>{
+      h+=`<div class="backlog-item"><p>${esc(b.text)}</p><span class="backlog-age">${daysAgo(b.addedDate)}d</span><button class="backlog-done" onclick="resolveBacklog('${b.id}')">✓</button></div>`;
+    });
+  }
+
+  h+=`<button class="btn btn-primary" onclick="nav('checkin')">${todayDone?"Update today's check-in":"Start check-in"}</button>`;
+  el.innerHTML=h;
+}
+
+function renderCheckin(el) {
+  const st=checkinState;
+  let h=`<div class="step-dots">${[1,2,3,4].map(i=>`<div class="step-dot ${i===st.step?'active':''}"></div>`).join('')}</div>`;
+
+  if(st.step===1) {
+    h+=`<div class="card"><p class="card-q">Where did you invest energy today?</p><p class="card-hint">Select all that apply</p><div class="chip-row">`;
+    DIMS.forEach(d=>{ h+=`<div class="chip ${st.dims.includes(d.key)?'sel':''}" onclick="toggleCheckinDim('${d.key}')">${d.emoji} ${d.label}</div>`; });
+    h+=`</div></div>`;
+    if(st.dims.length) {
+      h+=`<div class="card"><p class="card-q">Rate your effort in each</p>`;
+      st.dims.forEach(key=>{
+        const dim=DIMS.find(d=>d.key===key);
+        h+=`<div style="margin-bottom:14px"><p style="font-size:13px;color:var(--tx2);margin-bottom:8px">${dim.emoji} ${dim.label}</p><div class="dots-row">`;
+        for(let v=1;v<=5;v++) h+=`<div class="dot-btn ${st.scores[key]===v?'sel':''}" onclick="setCheckinScore('${key}',${v})">${v}</div>`;
+        h+=`</div></div>`;
+      });
+      h+=`</div>`;
+    }
+    h+=`<button class="btn btn-primary" onclick="checkinStep(2)">Next</button>`;
+  }
+
+  else if(st.step===2) {
+    h+=`<div class="card"><p class="card-q">How present were you today?</p><p class="card-hint">Emotionally available, not just physically there</p><div class="dots-row">`;
+    for(let v=1;v<=5;v++) h+=`<div class="dot-btn ${st.presence===v?'sel':''}" onclick="checkinState.presence=${v};render()">${v}</div>`;
+    h+=`</div></div>`;
+    h+=`<div class="card"><p class="card-q">Energy level right now?</p><p class="card-hint">1 = depleted, 5 = charged</p><div class="dots-row">`;
+    for(let v=1;v<=5;v++) h+=`<div class="dot-btn ${st.energy===v?'sel':''}" onclick="checkinState.energy=${v};render()">${v}</div>`;
+    h+=`</div></div>`;
+    h+=`<div class="btn-row"><button class="btn btn-outline" onclick="checkinStep(1)">Back</button><button class="btn btn-primary" onclick="checkinStep(3)">Next</button></div>`;
+  }
+
+  else if(st.step===3) {
+    h+=`<div class="card"><p class="card-q">Pulled between competing priorities?</p><div class="chip-row">`;
+    ["Yes, strongly","A little","No"].forEach(opt=>{
+      h+=`<div class="chip ${st.tension===opt?'sel':''}" style="flex:1;text-align:center" onclick="checkinState.tension='${opt}';render()">${opt}</div>`;
+    });
+    h+=`</div></div>`;
+    h+=`<div class="card"><p class="card-q">What did you know you should do but didn't?</p><p class="card-hint">Adds to your knowing-doing backlog</p><input class="input" id="kdInput" placeholder="e.g. Exercise, call Jaya..." value="${esc(st.kdText)}" oninput="checkinState.kdText=this.value"></div>`;
+    h+=`<div class="btn-row"><button class="btn btn-outline" onclick="checkinStep(2)">Back</button><button class="btn btn-primary" onclick="checkinStep(4)">Next</button></div>`;
+  }
+
+  else if(st.step===4) {
+    h+=`<div class="card"><p class="card-q">Tomorrow, I won't let this go to zero:</p><p class="card-hint">Pick 1–2 dimensions to protect</p><div class="chip-row">`;
+    DIMS.forEach(d=>{ h+=`<div class="chip ${st.tomorrowFocus.includes(d.key)?'sel':''}" onclick="toggleTomorrowFocus('${d.key}')">${d.emoji} ${d.label}</div>`; });
+    h+=`</div></div>`;
+    h+=`<div class="card"><p class="card-q">One honest sentence about today</p><input class="input" id="reflInput" placeholder="No judgement..." value="${esc(st.reflection)}" oninput="checkinState.reflection=this.value"></div>`;
+    h+=`<div class="btn-row"><button class="btn btn-outline" onclick="checkinStep(3)">Back</button><button class="btn btn-primary" onclick="saveCheckin()">Complete check-in</button></div>`;
+  }
+
+  el.innerHTML=h;
+}
+
+function renderDecide(el) {
+  let h=`<p class="section-label" style="margin-top:0">I'm torn between...</p>
+    <div class="decide-card" style="margin-bottom:10px">
+      <p class="card-hint" style="margin-bottom:8px;font-weight:600;color:var(--tx)">Option A</p>
+      <input class="input" id="optAText" placeholder="e.g. Study for SDC101" style="margin-bottom:8px" oninput="this.dataset.val=this.value">
+      <div class="chip-row" id="optADims">${DIMS.map(d=>`<div class="chip" style="font-size:12px;padding:5px 12px" data-dim="${d.key}" onclick="pickDecideDim(this,'A')">${d.emoji} ${d.label}</div>`).join('')}</div>
+    </div>
+    <div style="text-align:center;font-size:13px;color:var(--tx3);font-weight:600;margin:4px 0">vs</div>
+    <div class="decide-card">
+      <p class="card-hint" style="margin-bottom:8px;font-weight:600;color:var(--tx)">Option B</p>
+      <input class="input" id="optBText" placeholder="e.g. Call Jaya" style="margin-bottom:8px" oninput="this.dataset.val=this.value">
+      <div class="chip-row" id="optBDims">${DIMS.map(d=>`<div class="chip" style="font-size:12px;padding:5px 12px" data-dim="${d.key}" onclick="pickDecideDim(this,'B')">${d.emoji} ${d.label}</div>`).join('')}</div>
+    </div>
+    <button class="btn btn-primary" onclick="analyzeDecision()">Show me the data</button>
+    <div id="decideResult"></div>`;
+  el.innerHTML=h;
+}
+
+function renderInsights(el) {
+  const dates=[];
+  for(let i=6;i>=0;i--){ const d=new Date();d.setDate(d.getDate()-i);dates.push(d.toISOString().slice(0,10)); }
+  const dayLabels=dates.map(d=>["Su","Mo","Tu","We","Th","Fr","Sa"][new Date(d).getDay()]);
+
+  let h=`<p class="section-label" style="margin-top:0">7-day attention heatmap</p><div class="heatmap"><div class="hm-day"></div>`;
+  dayLabels.forEach(l=>{ h+=`<div class="hm-day">${l}</div>`; });
+  DIMS.forEach(dim=>{
+    h+=`<div class="hm-label">${dim.label}</div>`;
+    dates.forEach(date=>{
+      const ch=DATA.checkins[date];
+      let color="";
+      if(ch&&ch.scores&&ch.scores[dim.key]!==undefined){
+        const v=ch.scores[dim.key];
+        const opacities={1:"22",2:"44",3:"77",4:"aa",5:"ff"};
+        color=`background:${dim.color};opacity:0.${Math.min(v*22,99)}`;
+        if(v>=4) color=`background:${dim.color};opacity:0.9`;
+        if(v===5) color=`background:${dim.color}`;
+      }
+      h+=`<div class="hm-cell" ${color?`style="${color}"`:''} ></div>`;
+    });
+  });
+  h+=`</div><p style="font-size:11px;color:var(--tx3);margin:6px 0 0">Darker = more effort. Gray = zero.</p>`;
+
+  const total=Object.keys(DATA.checkins).length;
+  const tensionDays=Object.values(DATA.checkins).filter(c=>c.tension==="Yes, strongly").length;
+  const avgPresence=total>0?Math.round(Object.values(DATA.checkins).reduce((s,c)=>s+(c.presence||0),0)/total*10)/10:0;
+  const activeBacklog=DATA.backlog.filter(b=>!b.resolved).length;
+  const resolvedBacklog=DATA.backlog.filter(b=>b.resolved).length;
+
+  h+=`<p class="section-label">Patterns</p><div class="card">
+    <div class="stat-row"><span class="stat-label">Total check-ins</span><span class="stat-val">${total}</span></div>
+    <div class="stat-row"><span class="stat-label">High-tension days</span><span class="stat-val">${tensionDays}</span></div>
+    <div class="stat-row"><span class="stat-label">Avg presence score</span><span class="stat-val">${avgPresence||'–'}</span></div>
+    <div class="stat-row" style="border:none"><span class="stat-label">Backlog</span><span class="stat-val" style="color:${activeBacklog>3?'var(--red-tx)':'var(--accent-tx)'}">${resolvedBacklog} done / ${activeBacklog} open</span></div>
+  </div>`;
+
+  const dimAvg30=DIMS.map(d=>({...d,avg:getDimScore(d.key,30)}));
+  const low=dimAvg30.filter(d=>d.avg>0&&d.avg<=1.5);
+  const high=dimAvg30.filter(d=>d.avg>=3.5);
+
+  if(low.length) {
+    h+=`<p class="section-label">Long-term drift watch</p>`;
+    low.forEach(d=>{ h+=`<div class="alert alert-amber"><div class="alert-dot" style="background:var(--amber)"></div><p>${d.label} has averaged ${d.avg} over 30 days. This looks structural, not just a busy week.</p></div>`; });
+  }
+  if(high.length) {
+    h+=`<div class="alert alert-green"><div class="alert-dot" style="background:var(--accent)"></div><p>${high.map(d=>d.label).join(' and ')} ${high.length===1?'is':'are'} consistently strong. Could some energy redirect to weaker areas?</p></div>`;
+  }
+  if(total===0) {
+    h+=`<div class="empty-state"><p>No check-ins yet. Complete your first one to see patterns emerge.</p></div>`;
+  }
+  el.innerHTML=h;
+}
+
+// Interactions
+function toggleCheckinDim(key) {
+  const i=checkinState.dims.indexOf(key);
+  if(i>=0) { checkinState.dims.splice(i,1); delete checkinState.scores[key]; }
+  else checkinState.dims.push(key);
+  render();
+}
+function setCheckinScore(key,val) { checkinState.scores[key]=val; render(); }
+function checkinStep(n) { checkinState.step=n; render(); }
+function toggleTomorrowFocus(key) {
+  const i=checkinState.tomorrowFocus.indexOf(key);
+  if(i>=0) checkinState.tomorrowFocus.splice(i,1);
+  else checkinState.tomorrowFocus.push(key);
+  render();
+}
+
+function saveCheckin() {
+  const st=checkinState;
+  DATA.checkins[getToday()]={dimensions:st.dims,scores:st.scores,presence:st.presence,energy:st.energy,tension:st.tension,tomorrowFocus:st.tomorrowFocus,reflection:st.reflection,timestamp:Date.now()};
+  if(st.kdText.trim()) DATA.backlog.push({id:Date.now().toString(),text:st.kdText.trim(),addedDate:getToday(),resolved:false});
+  save();
+  const body=document.getElementById("body");
+  body.innerHTML=`<div class="saved-screen"><div class="saved-icon">✓</div><p class="saved-title">Check-in saved</p><p class="saved-sub">See you tomorrow. Rest well.</p></div>`;
+  document.getElementById("hTitle").textContent="Done";
+  document.getElementById("hSub").textContent="";
+  setTimeout(()=>nav("today"),2500);
+}
+
+function resolveBacklog(id) {
+  const item=DATA.backlog.find(b=>b.id===id);
+  if(item) { item.resolved=true; save(); render(); }
+}
+
+let decideDimA="",decideDimB="";
+function pickDecideDim(el,side) {
+  const dim=el.dataset.dim;
+  const containerId=side==="A"?"optADims":"optBDims";
+  document.querySelectorAll(`#${containerId} .chip`).forEach(c=>c.classList.remove("sel"));
+  el.classList.add("sel");
+  if(side==="A") decideDimA=dim; else decideDimB=dim;
+}
+
+function analyzeDecision() {
+  const textA=(document.getElementById("optAText")||{}).value||"";
+  const textB=(document.getElementById("optBText")||{}).value||"";
+  if(!textA||!textB||!decideDimA||!decideDimB) { document.getElementById("decideResult").innerHTML=`<p style="font-size:13px;color:var(--red-tx);text-align:center;margin-top:12px">Fill in both options and select a dimension for each.</p>`; return; }
+  const dA=DIMS.find(d=>d.key===decideDimA), dB=DIMS.find(d=>d.key===decideDimB);
+  const avgA=getDimScore(decideDimA), avgB=getDimScore(decideDimB);
+  const lastA=daysAgo(getLastAction(decideDimA)), lastB=daysAgo(getLastAction(decideDimB));
+
+  let signal="";
+  if(avgA>avgB) signal=`${dB.label} is getting less attention than ${dA.label}. Consider feeding the hungrier dimension.`;
+  else if(avgA<avgB) signal=`${dA.label} is getting less attention than ${dB.label}. Consider feeding the hungrier dimension.`;
+  else if(lastA>lastB) signal=`${dA.label} hasn't been touched in longer. Recency favours "${esc(textA)}".`;
+  else if(lastB>lastA) signal=`${dB.label} hasn't been touched in longer. Recency favours "${esc(textB)}".`;
+  else signal="Both dimensions are roughly equal. Go with your gut.";
+
+  let h=`<p class="section-label">What the data says</p><div class="card">
+    <div class="stat-row"><span class="stat-label">${dA.label} (7d avg)</span><span class="stat-val" style="color:${dA.tx}">${avgA} / 5</span></div>
+    <div class="stat-row"><span class="stat-label">${dB.label} (7d avg)</span><span class="stat-val" style="color:${dB.tx}">${avgB} / 5</span></div>
+    <div class="stat-row"><span class="stat-label">Days since ${dA.label}</span><span class="stat-val" style="color:${lastA>=2?'var(--red-tx)':'var(--tx)'}">${lastA>=999?'Never':lastA}</span></div>
+    <div class="stat-row" style="border:none"><span class="stat-label">Days since ${dB.label}</span><span class="stat-val" style="color:${lastB>=2?'var(--red-tx)':'var(--tx)'}">${lastB>=999?'Never':lastB}</span></div>
+  </div>`;
+  h+=`<div class="alert alert-green"><div class="alert-dot" style="background:var(--accent)"></div><p>${signal}</p></div>`;
+  h+=`<p style="font-size:12px;color:var(--tx3);text-align:center;margin:10px 0">This is data, not a prescription. You decide.</p>`;
+  document.getElementById("decideResult").innerHTML=h;
+}
+
+function showReset() {
+  const body=document.getElementById("body");
+  body.innerHTML=`<div style="text-align:center;padding-top:40px">
+    <p style="font-size:17px;font-weight:600;margin-bottom:8px">Reset all data?</p>
+    <p style="font-size:13px;color:var(--tx2);margin-bottom:24px">This erases all check-ins, backlog items, and insights. Cannot be undone.</p>
+    <div class="btn-row"><button class="btn btn-outline" onclick="render()">Cancel</button><button class="btn btn-danger" onclick="doReset()">Reset</button></div>
+  </div>`;
+}
+function doReset() { DATA={checkins:{},backlog:[]}; save(); nav("today"); }
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+
+// Init
+render();
+
+// Service Worker for offline
+if('serviceWorker' in navigator) {
+  const swCode=`
+    const CACHE='nz-v1';
+    self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/'])).then(()=>self.skipWaiting()))});
+    self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+    self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))))});
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+
+<script type="application/json" id="manifest">
+{
+  "name": "Never Zero",
+  "short_name": "Never Zero",
+  "description": "Manage life's tensions across five dimensions",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [{"src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230a0a0a' width='100' height='100' rx='20'/><text x='50' y='50' text-anchor='middle' dominant-baseline='central' font-size='60'>⚡</text></svg>","sizes": "any","type": "image/svg+xml"}]
+}
+</script>
+<script>
+// Inject manifest as link
+const manifestData=document.getElementById('manifest').textContent;
+const mBlob=new Blob([manifestData],{type:'application/json'});
+const mLink=document.createElement('link');
+mLink.rel='manifest';
+mLink.href=URL.createObjectURL(mBlob);
+document.head.appendChild(mLink);
+</script>
+</body>
+</html>
